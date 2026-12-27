@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050507">
+  <title>Cell de Roberto | Catálogo de iPhone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{font-family:Inter,sans-serif;scroll-behavior:smooth}
+    body{background:#050507;color:#fff;overflow-x:hidden;padding-bottom:88px}
+    .hero-bg{background:radial-gradient(circle at 18% 18%,rgba(59,130,246,.30),transparent 43%),radial-gradient(circle at 82% 28%,rgba(168,85,247,.28),transparent 43%),#050507}
+    .neon-green{color:#39ff14;text-shadow:0 0 18px rgba(57,255,20,.45)}
+    .neon-card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(12px)}
+    .active-pill{border-color:#39ff14!important;background:rgba(57,255,20,.13)!important;box-shadow:0 0 12px rgba(57,255,20,.25)}
+    .phone-card{background:linear-gradient(145deg,rgba(30,41,59,.75),rgba(8,10,20,.95));border:1px solid rgba(255,255,255,.12);transition:.25s}
+    .phone-card:hover{transform:translateY(-5px);border-color:#39ff14;box-shadow:0 12px 35px rgba(57,255,20,.12)}
+    .phone-art{filter:drop-shadow(0 12px 20px rgba(0,0,0,.45));transition:transform .25s}
+    .phone-card:hover .phone-art{transform:scale(1.05)}
+    .pulse-btn{animation:pulseGlow 2s infinite}
+    @keyframes pulseGlow{0%,100%{box-shadow:0 0 13px rgba(37,211,102,.35)}50%{box-shadow:0 0 27px rgba(37,211,102,.7)}}
+    @keyframes floatPhone{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .float-anim{animation:floatPhone 4s ease-in-out infinite}
+    #detailView{display:none}
+    #zoomModal{display:none}
+    #zoomModal.open{display:flex}
+    .gallery-img:hover{transform:scale(1.04)}
+    button:focus-visible,a:focus-visible{outline:2px solid #39ff14;outline-offset:3px}
+    @media(max-width:480px){.catalog-title{font-size:2rem}.hero-title{font-size:2.2rem}.phone-art-main{max-width:235px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<header class="sticky top-0 z-40 border-b border-white/10 bg-black/85 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <button onclick="showCatalog()" class="flex items-center gap-3 text-left" aria-label="Volver al catálogo">
+      <div class="w-10 h-10 rounded-full border-2 border-[#39ff14] bg-slate-900 flex items-center justify-center text-[#39ff14] font-black">CR</div>
+      <div><p class="font-black text-sm tracking-wide">CELL DE ROBERTO</p><p class="text-[11px] text-purple-400 font-semibold">@cellderob3rto</p></div>
+    </button>
+    <a id="topWaBtn" href="https://wa.me/525654489880" target="_blank" rel="noopener noreferrer" class="bg-[#25D366] text-black font-extrabold text-xs px-3 sm:px-4 py-2 rounded-full flex items-center gap-2">
+      <i class="fab fa-whatsapp"></i><span class="hidden xs:inline">56 5448 9880</span><span class="sm:hidden">WhatsApp</span>
+    </a>
+  </div>
+</header>
+
+<!-- CATÁLOGO INICIAL -->
+<main id="catalogView">
+  <section class="hero-bg px-4 pt-12 pb-10 sm:pt-16 sm:pb-14">
+    <div class="max-w-5xl mx-auto text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-[#39ff14]/30 bg-[#39ff14]/10 px-4 py-2 text-[10px] sm:text-xs font-extrabold tracking-widest text-[#39ff14]"> <i class="fab fa-apple"></i> CATÁLOGO APPLE</span>
+      <h1 class="catalog-title mt-5 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight">ELIGE TU <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">iPHONE</span></h1>
+      <p class="mt-4 text-sm sm:text-base text-gray-300 max-w-2xl mx-auto">Explora los modelos disponibles y selecciona el que te interesa para ver sus detalles.</p>
+      <div class="mt-7 max-w-xl mx-auto relative">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+        <input id="searchInput" type="search" placeholder="Buscar modelo: iPhone 13, 15 Pro Max..." class="w-full rounded-2xl border border-white/15 bg-black/50 py-4 pl-11 pr-4 text-sm text-white outline-none focus:border-[#39ff14]" oninput="renderCatalog()">
+      </div>
+    </div>
+  </section>
+  <section class="max-w-7xl mx-auto px-4 py-10">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+      <div><p class="text-xs uppercase tracking-widest text-[#39ff14] font-bold">Catálogo completo</p><h2 class="text-2xl sm:text-3xl font-black mt-1">Modelos de iPhone</h2></div>
+      <p id="modelCount" class="text-xs text-gray-400"></p>
+    </div>
+    <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"></div>
+    <p id="noResults" class="hidden text-center text-gray-400 py-12">No encontramos ese modelo. Intenta con otro nombre.</p>
+    <p class="text-center text-[11px] text-gray-500 mt-8">Las imágenes del catálogo son ilustrativas. Confirma existencia, precio, condición y características con el vendedor.</p>
+  </section>
+</main>
+
+<!-- DETALLE DEL PRODUCTO -->
+<main id="detailView">
+  <div class="max-w-7xl mx-auto px-4 pt-5">
+    <button onclick="showCatalog()" class="text-sm text-gray-300 hover:text-[#39ff14]"><i class="fas fa-arrow-left mr-2"></i>Volver al catálogo</button>
+  </div>
+  <section class="hero-bg pt-7 pb-12 px-4 mt-4">
+    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+      <div id="phoneStage" class="w-full lg:w-1/2 flex flex-col items-center">
+        <span class="mb-4 inline-flex items-center gap-2 bg-red-600 text-white text-[10px] sm:text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg">🔥 CONSULTA POR OFERTA</span>
+        <a id="heroPhoneLink" href="#" target="_blank" rel="noopener noreferrer" class="block float-anim">
+          <img id="heroPhoneImg" src="" alt="Modelo de iPhone" class="phone-art-main w-64 sm:w-80 max-h-[440px] object-contain rounded-3xl">
+        </a>
+        <p class="text-[11px] text-gray-400 mt-4"><i class="fas fa-hand-pointer mr-1"></i> Toca la imagen para consultar por WhatsApp</p>
+      </div>
+      <div class="w-full lg:w-1/2 space-y-5">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-blue-300 font-bold">Cell de Roberto</p>
+          <h1 id="heroTitle" class="hero-title text-4xl sm:text-5xl font-black tracking-tight leading-tight mt-2">iPhone</h1>
+          <p id="heroSubtitle" class="text-gray-300 text-sm mt-3">Consulta disponibilidad y características del equipo.</p>
+        </div>
+        <a id="priceWaLink" href="#" target="_blank" rel="noopener noreferrer" class="block neon-card rounded-2xl p-4 hover:border-[#39ff14] transition">
+          <p class="text-xs text-gray-400 font-bold uppercase">Precio del equipo</p>
+          <div class="flex items-end gap-3 flex-wrap mt-1">
+            <span id="oldPrice" class="text-gray-500 line-through text-xl font-bold hidden"></span>
+            <span id="newPrice" class="neon-green text-4xl sm:text-5xl font-black">Consultar</span>
+            <span class="bg-[#39ff14]/15 text-[#39ff14] text-[10px] font-extrabold px-2.5 py-1 rounded-md border border-[#39ff14]/30">PREGUNTA DISPONIBILIDAD</span>
+          </div>
+          <p class="mt-2 text-xs text-gray-400"><i class="fab fa-whatsapp mr-1 text-green-400"></i> Consulta precio final y formas de entrega.</p>
+        </a>
+        <div class="neon-card rounded-2xl p-4 space-y-4">
+          <div>
+            <p class="text-xs font-bold uppercase text-gray-400 mb-2">Color: <span id="selectedColorLabel" class="text-white">Negro</span></p>
+            <div class="flex flex-wrap gap-2" id="colorOptions"></div>
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase text-gray-400 mb-2">Almacenamiento:</p>
+            <div class="grid grid-cols-3 gap-2" id="storageOptions"></div>
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase text-gray-400 mb-2">Condición:</p>
+            <div class="grid grid-cols-2 gap-2" id="conditionOptions">
+              <button data-condition="Como nuevo" data-discount="0" class="cond-btn active-pill py-2 rounded-xl border border-white/20 text-xs font-extrabold">Como nuevo</button>
+              <button data-condition="Seminuevo" data-discount="0" class="cond-btn py-2 rounded-xl border border-white/20 text-xs font-extrabold">Seminuevo</button>
+            </div>
+          </div>
+        </div>
+        <a id="mainCtaBtn" href="#" target="_blank" rel="noopener noreferrer" class="pulse-btn w-full py-4 rounded-2xl bg-[#25D366] text-black font-black text-base sm:text-lg flex items-center justify-center gap-2 hover:scale-[1.01] transition">
+          <i class="fab fa-whatsapp text-2xl"></i> CONSULTAR POR WHATSAPP
+        </a>
+        <p class="text-[10px] text-gray-500 text-center">Confirma directamente con el vendedor el precio, batería, garantía y disponibilidad antes de realizar cualquier pago.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-6xl mx-auto px-4 py-10">
+    <h2 class="text-2xl sm:text-3xl font-black text-center mb-7">Información del <span class="text-blue-400">modelo</span></h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="specGrid">
+      <div class="neon-card p-4 rounded-2xl text-center"><i class="fas fa-mobile-alt text-blue-400 text-2xl mb-2"></i><p class="font-bold text-sm">Pantalla</p><p id="specScreen" class="text-xs text-gray-400 mt-1">Consultar</p></div>
+      <div class="neon-card p-4 rounded-2xl text-center"><i class="fas fa-microchip text-cyan-400 text-2xl mb-2"></i><p class="font-bold text-sm">Procesador</p><p id="specChip" class="text-xs text-gray-400 mt-1">Consultar</p></div>
+      <div class="neon-card p-4 rounded-2xl text-center"><i class="fas fa-camera text-pink-400 text-2xl mb-2"></i><p class="font-bold text-sm">Cámara</p><p id="specCamera" class="text-xs text-gray-400 mt-1">Consultar</p></div>
+      <div class="neon-card p-4 rounded-2xl text-center"><i class="fas fa-battery-full text-[#39ff14] text-2xl mb-2"></i><p class="font-bold text-sm">Batería</p><p class="text-xs text-gray-400 mt-1">Por confirmar con vendedor</p></div>
+    </div>
+  </section>
+
+  <section class="max-w-6xl mx-auto px-4 pb-12">
+    <div class="text-center mb-6"><span class="text-xs font-bold text-pink-400 uppercase tracking-widest">Más opciones</span><h2 class="text-2xl sm:text-3xl font-black mt-1">También te puede interesar</h2></div>
+    <div id="relatedGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+  </section>
+</main>
+
+<footer class="border-t border-white/10 bg-black/40 py-7 px-4 text-center">
+  <p class="font-black text-sm">CELL DE ROBERTO</p>
+  <p class="text-xs text-gray-500 mt-1">Consulta modelos, precios y disponibilidad por WhatsApp.</p>
+</footer>
+
+<div class="fixed bottom-0 left-0 right-0 bg-black/95 border-t border-white/15 backdrop-blur-md z-40 px-4 py-3">
+  <a id="stickyBarBtn" href="https://wa.me/525654489880" target="_blank" rel="noopener noreferrer" class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+    <div><p id="stickyText" class="font-black text-sm sm:text-base">¿Buscas un iPhone?</p><p class="text-[10px] text-gray-400">Pregunta por disponibilidad</p></div>
+    <span class="bg-[#25D366] text-black font-black text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-full flex items-center gap-2 pulse-btn"><i class="fab fa-whatsapp"></i> CONTACTAR</span>
+  </a>
+</div>
+
+<a id="floatingWaBtn" href="https://wa.me/525654489880?text=Hola%20Roberto,%20quiero%20informes%20del%20cat%C3%A1logo" target="_blank" rel="noopener noreferrer" class="fixed bottom-20 right-3 sm:right-5 z-30 flex items-center gap-2 bg-[#25D366] p-1.5 pr-3 rounded-full shadow-2xl hover:scale-105 transition">
+  <div class="w-10 h-10 rounded-full border-2 border-white bg-slate-900 flex items-center justify-center text-white font-black">R</div>
+  <div class="leading-tight text-black"><p class="text-xs font-black">Roberto</p><p class="text-[10px] font-bold">WhatsApp</p></div>
+</a>
+
+<script>
+const WA_NUMBER = "525654489880";
+const models = [
+  {name:"iPhone 5s",price:null,colors:["Gris espacial","Plata","Oro"],storage:["16GB","32GB","64GB"],screen:"4 pulgadas",chip:"A7",camera:"8 MP"},
+  {name:"iPhone 6",price:null,colors:["Gris espacial","Plata","Oro"],storage:["16GB","32GB","64GB","128GB"],screen:"4.7 pulgadas",chip:"A8",camera:"8 MP"},
+  {name:"iPhone 6 Plus",price:null,colors:["Gris espacial","Plata","Oro"],storage:["16GB","64GB","128GB"],screen:"5.5 pulgadas",chip:"A8",camera:"8 MP"},
+  {name:"iPhone 6s",price:null,colors:["Gris espacial","Plata","Oro","Oro rosa"],storage:["16GB","32GB","64GB","128GB"],screen:"4.7 pulgadas",chip:"A9",camera:"12 MP"},
+  {name:"iPhone 6s Plus",price:null,colors:["Gris espacial","Plata","Oro","Oro rosa"],storage:["16GB","32GB","64GB","128GB"],screen:"5.5 pulgadas",chip:"A9",camera:"12 MP"},
+  {name:"iPhone SE (1.ª gen.)",price:null,colors:["Gris espacial","Plata","Oro","Oro rosa"],storage:["16GB","32GB","64GB","128GB"],screen:"4 pulgadas",chip:"A9",camera:"12 MP"},
+  {name:"iPhone 7",price:null,colors:["Negro","Negro brillante","Plata","Oro","Oro rosa","Rojo"],storage:["32GB","128GB","256GB"],screen:"4.7 pulgadas",chip:"A10 Fusion",camera:"12 MP"},
+  {name:"iPhone 7 Plus",price:null,colors:["Negro","Negro brillante","Plata","Oro","Oro rosa","Rojo"],storage:["32GB","128GB","256GB"],screen:"5.5 pulgadas",chip:"A10 Fusion",camera:"Dual 12 MP"},
+  {name:"iPhone 8",price:null,colors:["Negro","Plata","Dorado","Rojo"],storage:["64GB","128GB","256GB"],screen:"4.7 pulgadas",chip:"A11 Bionic",camera:"12 MP"},
+  {name:"iPhone 8 Plus",price:null,colors:["Negro","Plata","Dorado","Rojo"],storage:["64GB","128GB","256GB"],screen:"5.5 pulgadas",chip:"A11 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone X",price:null,colors:["Negro","Plata"],storage:["64GB","256GB"],screen:"5.8 pulgadas OLED",chip:"A11 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone XR",price:null,colors:["Negro","Blanco","Azul","Amarillo","Coral","Rojo"],storage:["64GB","128GB","256GB"],screen:"6.1 pulgadas LCD",chip:"A12 Bionic",camera:"12 MP"},
+  {name:"iPhone XS",price:null,colors:["Gris espacial","Plata","Dorado"],storage:["64GB","256GB","512GB"],screen:"5.8 pulgadas OLED",chip:"A12 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone XS Max",price:null,colors:["Gris espacial","Plata","Dorado"],storage:["64GB","256GB","512GB"],screen:"6.5 pulgadas OLED",chip:"A12 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 11",price:4999,colors:["Negro","Blanco","Verde","Amarillo","Morado","Rojo"],storage:["64GB","128GB","256GB"],screen:"6.1 pulgadas LCD",chip:"A13 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 11 Pro",price:null,colors:["Gris espacial","Plata","Dorado","Verde medianoche"],storage:["64GB","256GB","512GB"],screen:"5.8 pulgadas OLED",chip:"A13 Bionic",camera:"Triple 12 MP"},
+  {name:"iPhone 11 Pro Max",price:null,colors:["Gris espacial","Plata","Dorado","Verde medianoche"],storage:["64GB","256GB","512GB"],screen:"6.5 pulgadas OLED",chip:"A13 Bionic",camera:"Triple 12 MP"},
+  {name:"iPhone SE (2.ª gen.)",price:null,colors:["Negro","Blanco","Rojo"],storage:["64GB","128GB","256GB"],screen:"4.7 pulgadas",chip:"A13 Bionic",camera:"12 MP"},
+  {name:"iPhone 12 mini",price:null,colors:["Negro","Blanco","Azul","Verde","Morado","Rojo"],storage:["64GB","128GB","256GB"],screen:"5.4 pulgadas OLED",chip:"A14 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 12",price:6899,colors:["Negro","Blanco","Azul","Verde","Morado","Rojo"],storage:["64GB","128GB","256GB"],screen:"6.1 pulgadas OLED",chip:"A14 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 12 Pro",price:null,colors:["Grafito","Plata","Oro","Azul pacífico"],storage:["128GB","256GB","512GB"],screen:"6.1 pulgadas OLED",chip:"A14 Bionic",camera:"Triple 12 MP"},
+  {name:"iPhone 12 Pro Max",price:null,colors:["Grafito","Plata","Oro","Azul pacífico"],storage:["128GB","256GB","512GB"],screen:"6.7 pulgadas OLED",chip:"A14 Bionic",camera:"Triple 12 MP"},
+  {name:"iPhone 13 mini",price:null,colors:["Medianoche","Blanco estrella","Azul","Rosa","Verde","Rojo"],storage:["128GB","256GB","512GB"],screen:"5.4 pulgadas OLED",chip:"A15 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 13",price:8999,oldPrice:12999,colors:["Medianoche","Blanco estrella","Azul","Rosa","Verde","Rojo"],storage:["128GB","256GB","512GB"],screen:"6.1 pulgadas OLED",chip:"A15 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 13 Pro",price:null,colors:["Grafito","Plata","Oro","Azul alpino","Verde alpino"],storage:["128GB","256GB","512GB","1TB"],screen:"6.1 pulgadas OLED ProMotion",chip:"A15 Bionic",camera:"Triple 12 MP"},
+  {name:"iPhone 13 Pro Max",price:null,colors:["Grafito","Plata","Oro","Azul alpino","Verde alpino"],storage:["128GB","256GB","512GB","1TB"],screen:"6.7 pulgadas OLED ProMotion",chip:"A15 Bionic",camera:"Triple 12 MP"},
+  {name:"iPhone SE (3.ª gen.)",price:null,colors:["Medianoche","Blanco estrella","Rojo"],storage:["64GB","128GB","256GB"],screen:"4.7 pulgadas",chip:"A15 Bionic",camera:"12 MP"},
+  {name:"iPhone 14",price:10999,colors:["Medianoche","Blanco estrella","Azul","Morado","Amarillo","Rojo"],storage:["128GB","256GB","512GB"],screen:"6.1 pulgadas OLED",chip:"A15 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 14 Plus",price:null,colors:["Medianoche","Blanco estrella","Azul","Morado","Amarillo","Rojo"],storage:["128GB","256GB","512GB"],screen:"6.7 pulgadas OLED",chip:"A15 Bionic",camera:"Dual 12 MP"},
+  {name:"iPhone 14 Pro",price:null,colors:["Negro espacial","Plata","Oro","Morado oscuro"],storage:["128GB","256GB","512GB","1TB"],screen:"6.1 pulgadas OLED ProMotion",chip:"A16 Bionic",camera:"Triple 48 MP"},
+  {name:"iPhone 14 Pro Max",price:null,colors:["Negro espacial","Plata","Oro","Morado oscuro"],storage:["128GB","256GB","512GB","1TB"],screen:"6.7 pulgadas OLED ProMotion",chip:"A16 Bionic",camera:"Triple 48 MP"},
+  {name:"iPhone 15",price:13499,colors:["Negro","Azul","Verde","Amarillo","Rosa"],storage:["128GB","256GB","512GB"],screen:"6.1 pulgadas OLED",chip:"A16 Bionic",camera:"Dual 48 MP"},
+  {name:"iPhone 15 Plus",price:null,colors:["Negro","Azul","Verde","Amarillo","Rosa"],storage:["128GB","256GB","512GB"],screen:"6.7 pulgadas OLED",chip:"A16 Bionic",camera:"Dual 48 MP"},
+  {name:"iPhone 15 Pro",price:null,colors:["Titanio negro","Titanio blanco","Titanio azul","Titanio natural"],storage:["128GB","256GB","512GB","1TB"],screen:"6.1 pulgadas OLED ProMotion",chip:"A17 Pro",camera:"Triple 48 MP"},
+  {name:"iPhone 15 Pro Max",price:null,colors:["Titanio negro","Titanio blanco","Titanio azul","Titanio natural"],storage:["256GB","512GB","1TB"],screen:"6.7 pulgadas OLED ProMotion",chip:"A17 Pro",camera:"Triple 48 MP"},
+  {name:"iPhone 16",price:null,colors:["Negro","Blanco","Rosa","Verde azulado","Ultramarino"],storage:["128GB","256GB","512GB"],screen:"6.1 pulgadas OLED",chip:"A18",camera:"Dual 48 MP"},
+  {name:"iPhone 16 Plus",price:null,colors:["Negro","Blanco","Rosa","Verde azulado","Ultramarino"],storage:["128GB","256GB","512GB"],screen:"6.7 pulgadas OLED",chip:"A18",camera:"Dual 48 MP"},
+  {name:"iPhone 16 Pro",price:null,colors:["Titanio negro","Titanio blanco","Titanio natural","Titanio desierto"],storage:["128GB","256GB","512GB","1TB"],screen:"6.3 pulgadas OLED ProMotion",chip:"A18 Pro",camera:"Triple 48 MP"},
+  {name:"iPhone 16 Pro Max",price:null,colors:["Titanio negro","Titanio blanco","Titanio natural","Titanio desierto"],storage:["256GB","512GB","1TB"],screen:"6.9 pulgadas OLED ProMotion",chip:"A18 Pro",camera:"Triple 48 MP"},
+  {name:"iPhone 16e",price:null,colors:["Negro","Blanco"],storage:["128GB","256GB","512GB"],screen:"6.1 pulgadas OLED",chip:"A18",camera:"48 MP"},
+  {name:"iPhone 17e",price:null,colors:["Negro","Blanco","Rosa"],storage:["256GB","512GB"],screen:"6.1 pulgadas OLED",chip:"A19",camera:"48 MP"},
+  {name:"iPhone 17",price:null,colors:["Negro","Blanco","Azul neblina","Lavanda","Salvia"],storage:["256GB","512GB"],screen:"6.3 pulgadas OLED ProMotion",chip:"A19",camera:"Sistema dual 48 MP"},
+  {name:"iPhone 17 Pro",price:null,colors:["Plata","Naranja cósmico","Azul profundo"],storage:["256GB","512GB","1TB"],screen:"6.3 pulgadas OLED ProMotion",chip:"A19 Pro",camera:"Sistema Pro 48 MP"},
+  {name:"iPhone 17 Pro Max",price:null,colors:["Plata","Naranja cósmico","Azul profundo"],storage:["256GB","512GB","1TB","2TB"],screen:"6.9 pulgadas OLED ProMotion",chip:"A19 Pro",camera:"Sistema Pro 48 MP"},
+  {name:"iPhone Air",price:null,colors:["Negro espacial","Blanco nube","Oro claro","Azul cielo"],storage:["256GB","512GB","1TB"],screen:"6.5 pulgadas OLED ProMotion",chip:"A19 Pro",camera:"Cámara Fusion 48 MP"},
+  {name:"iPhone 18 Pro",price:null,colors:["Borgoña","Glaciar","Grafito"],storage:["256GB","512GB","1TB"],screen:"6.3 pulgadas OLED ProMotion",chip:"A20 Pro",camera:"Sistema Pro de cámaras"},
+  {name:"iPhone 18 Pro Max",price:null,colors:["Borgoña","Glaciar","Grafito"],storage:["256GB","512GB","1TB","2TB"],screen:"6.9 pulgadas OLED ProMotion",chip:"A20 Pro",camera:"Sistema Pro de cámaras"},
+  {name:"iPhone Duo",price:null,colors:["Titanio","Negro","Plata"],storage:["256GB","512GB","1TB"],screen:"Plegable: 5.4 y 7.6 pulgadas",chip:"A20 Pro",camera:"Sistema dual de cámaras"}
+];
+
+let current = models.find(m=>m.name==="iPhone 13");
+let state = {color:"Medianoche",storage:"128GB",condition:"Como nuevo"};
+const colorHex = {"Negro":"#171717","Medianoche":"#202735","Gris espacial":"#55565b","Grafito":"#41434a","Plata":"#d7d9df","Blanco":"#f4f4f2","Blanco estrella":"#eee9df","Dorado":"#d6bd8b","Oro":"#d6bd8b","Rosa":"#e9a9b8","Azul":"#3978b8","Azul pacífico":"#3e607b","Azul alpino":"#9ab5c5","Verde":"#6b806c","Rojo":"#c8323b","Amarillo":"#e8d15d","Morado":"#9a83bd","Morado oscuro":"#55456f","Coral":"#e58a76","Verde medianoche":"#263c36","Titanio negro":"#46464a","Titanio blanco":"#d9d8d2","Titanio azul":"#596b80","Titanio natural":"#a7a49d","Titanio desierto":"#b9a28a","Negro espacial":"#35383d","Ultramarino":"#4558a9","Verde azulado":"#6c9d96","Azul neblina":"#a6b9c6","Lavanda":"#b8a4ce","Salvia":"#a1aa91","Naranja cósmico":"#d66c38","Azul profundo":"#263e65","Blanco nube":"#e8e8e5","Oro claro":"#d8c6a1","Azul cielo":"#9abbd3"};
+function money(n){return "$"+Number(n).toLocaleString("es-MX")+" MXN"}
+function slug(s){return s.replaceAll(" ","+").replace(/[()]/g,"")}
+function imageUrl(model,color="Negro",w=480,h=580){
+  const shade=colorHex[color]||"#526078";
+  const label=model.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 480 580">
+    <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172554"/><stop offset="1" stop-color="#090b14"/></linearGradient><linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${shade}"/><stop offset="1" stop-color="#151a2a"/></linearGradient></defs>
+    <rect width="480" height="580" rx="32" fill="url(#bg)"/>
+    <ellipse cx="240" cy="510" rx="125" ry="22" fill="#000" opacity=".45"/>
+    <g transform="translate(125 35) rotate(-5 115 245)">
+      <rect x="0" y="0" width="230" height="455" rx="38" fill="#090a0d" stroke="#aab2c2" stroke-opacity=".45" stroke-width="5"/>
+      <rect x="9" y="9" width="212" height="437" rx="31" fill="url(#screen)"/>
+      <circle cx="32" cy="35" r="9" fill="#10131b" stroke="#657086" stroke-width="3"/>
+      <circle cx="57" cy="35" r="9" fill="#10131b" stroke="#657086" stroke-width="3"/>
+      <circle cx="44" cy="59" r="9" fill="#10131b" stroke="#657086" stroke-width="3"/>
+      <path d="M20 330 Q100 180 210 245 L210 430 L20 430Z" fill="${shade}" opacity=".28"/>
+      <path d="M20 400 Q100 280 210 330" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+      <rect x="82" y="12" width="66" height="13" rx="7" fill="#08090d"/>
+    </g>
+    <text x="240" y="535" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="23" font-weight="700">${label}</text>
+    <text x="240" y="560" text-anchor="middle" fill="#aab5c9" font-family="Arial,sans-serif" font-size="16">${color}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+}
+function renderCatalog(){
+  const q=(document.getElementById("searchInput").value||"").toLowerCase().trim();
+  const filtered=models.filter(m=>m.name.toLowerCase().includes(q));
+  document.getElementById("modelCount").textContent=`${filtered.length} modelos`;
+  document.getElementById("noResults").classList.toggle("hidden",filtered.length!==0);
+  document.getElementById("catalogGrid").innerHTML=filtered.map(m=>`
+    <button class="phone-card rounded-2xl p-3 sm:p-4 text-left" onclick="openModel('${m.name.replaceAll("'","\\'")}')">
+      <div class="rounded-xl bg-gradient-to-b from-slate-800/70 to-slate-950/80 h-36 sm:h-48 flex items-center justify-center overflow-hidden">
+        <img class="phone-art max-h-[90%] max-w-[75%] object-contain" src="${imageUrl(m.name,m.colors[0],300,360)}" alt="${m.name}" loading="lazy">
+      </div>
+      <p class="font-extrabold text-xs sm:text-sm mt-3">${m.name}</p>
+      <p class="text-[10px] sm:text-xs text-gray-400 mt-1">${m.price?money(m.price):"Precio: consultar"}</p>
+      <span class="mt-3 inline-flex items-center gap-1 text-[10px] font-black text-[#39ff14]">VER MODELO <i class="fas fa-arrow-right"></i></span>
+    </button>`).join("");
+}
+function openModel(name){
+  current=models.find(m=>m.name===name)||models[0];
+  state={color:current.colors[0],storage:current.storage[0],condition:"Como nuevo"};
+  document.getElementById("catalogView").style.display="none";
+  document.getElementById("detailView").style.display="block";
+  document.getElementById("floatingWaBtn").style.display="flex";
+  renderDetail();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showCatalog(){
+  document.getElementById("detailView").style.display="none";
+  document.getElementById("catalogView").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function makeWaUrl(){
+  const price=current.price?money(current.price):"precio por confirmar";
+  const msg=`Hola Roberto, me interesa el ${current.name}, color ${state.color}, ${state.storage}, condición ${state.condition}. Precio publicado: ${price}. ¿Me confirmas disponibilidad y precio final?`;
+  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+function renderDetail(){
+  document.getElementById("heroTitle").textContent=current.name+" - Como Nuevo";
+  document.getElementById("heroSubtitle").textContent=`${current.name} • Consulta disponibilidad, batería, garantía y entrega.`;
+  document.getElementById("newPrice").textContent=current.price?money(current.price):"Consultar";
+  const old=document.getElementById("oldPrice");
+  if(current.oldPrice){old.textContent=money(current.oldPrice);old.classList.remove("hidden")}else{old.classList.add("hidden")}
+  document.getElementById("heroPhoneImg").src=imageUrl(current.name,state.color,480,580);
+  document.getElementById("heroPhoneImg").alt=current.name+" "+state.color;
+  document.getElementById("selectedColorLabel").textContent=state.color;
+  document.getElementById("colorOptions").innerHTML=current.colors.map(c=>`<button data-color="${c}" onclick="selectColor('${c.replaceAll("'","\\'")}')" class="px-3 py-2 rounded-full border border-white/20 text-[10px] sm:text-xs font-bold flex items-center gap-2 ${state.color===c?"active-pill":""}"><span class="w-3 h-3 rounded-full border border-white/30" style="background:${colorHex[c]||"#777"}"></span>${c}</button>`).join("");
+  document.getElementById("storageOptions").innerHTML=current.storage.map(s=>`<button onclick="selectStorage('${s}')" class="py-2 rounded-xl border border-white/20 text-[10px] sm:text-xs font-extrabold ${state.storage===s?"active-pill":""}">${s}</button>`).join("");
+  document.querySelectorAll(".cond-btn").forEach(b=>b.classList.toggle("active-pill",b.dataset.condition===state.condition));
+  document.getElementById("specScreen").textContent=current.screen;
+  document.getElementById("specChip").textContent=current.chip;
+  document.getElementById("specCamera").textContent=current.camera;
+  const url=makeWaUrl();
+  ["heroPhoneLink","priceWaLink","mainCtaBtn","stickyBarBtn","topWaBtn","floatingWaBtn"].forEach(id=>document.getElementById(id).href=url);
+  document.getElementById("stickyText").innerHTML=`${current.name} - <span class="text-[#39ff14]">${current.price?money(current.price):"Consultar precio"}</span>`;
+  document.getElementById("relatedGrid").innerHTML=models.filter(m=>m!==current).slice(Math.max(0,models.indexOf(current)-2),Math.max(0,models.indexOf(current)-2)+4).map(m=>`
+    <button onclick="openModel('${m.name.replaceAll("'","\\'")}')" class="phone-card rounded-xl p-3 text-left">
+      <img src="${imageUrl(m.name,m.colors[0],220,220)}" alt="${m.name}" class="w-full h-24 object-contain">
+      <p class="font-bold text-xs mt-2">${m.name}</p><p class="text-[10px] text-gray-400">${m.price?money(m.price):"Consultar precio"}</p>
+    </button>`).join("");
+}
+function selectColor(c){state.color=c;renderDetail()}
+function selectStorage(s){state.storage=s;renderDetail()}
+document.querySelectorAll(".cond-btn").forEach(b=>b.addEventListener("click",()=>{state.condition=b.dataset.condition;renderDetail()}));
+renderCatalog();
+</script>
+</body>
+</html>
